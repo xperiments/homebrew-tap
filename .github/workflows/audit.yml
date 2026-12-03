@@ -1,0 +1,70 @@
+# The tap repository's only workflow. Adapted from the kijart tap's audit.yml
+# (kijart/homebrew-tap), as quoted in the app repository's
+# docs/research/kijart-network-menu-bar-brew-tap.md §2a, with two changes:
+# the owner comes from the repository context, and a guard step keeps the
+# workflow green during the window between `bootstrap.sh` and the first
+# release, when Casks/ is still empty.
+#
+# This file lives in packaging/homebrew/ in the app repository and is copied
+# into <owner>/homebrew-tap/.github/workflows/ by bootstrap.sh.
+name: Audit
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Style and audit casks
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A tap bootstrapped before its first release has no cask yet: the app
+      # repository's release workflow creates Casks/lettra.rb from its template
+      # when the first release is published. Fail nothing until then.
+      - name: Check whether a cask exists yet
+        id: casks
+        run: |
+          count="$(find Casks -maxdepth 1 -type f -name '*.rb' 2>/dev/null | wc -l | tr -d ' ')"
+          if [ "$count" -eq 0 ]; then
+            echo "::notice::No Casks/*.rb yet — the app's release workflow creates the first cask from its template on the first release; skipping style and audit."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tap the checkout
+        if: steps.casks.outputs.present == 'true'
+        run: |
+          brew update
+          tap="$(brew --repository)/Library/Taps/${{ github.repository_owner }}/homebrew-tap"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew trust ${{ github.repository_owner }}/tap
+
+      - name: Style
+        if: steps.casks.outputs.present == 'true'
+        run: brew style ${{ github.repository_owner }}/tap
+
+      - name: Audit
+        if: steps.casks.outputs.present == 'true'
+        run: brew audit --cask --strict --online --tap ${{ github.repository_owner }}/tap
