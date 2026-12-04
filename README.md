@@ -16,8 +16,9 @@ Homebrew 6.0.0 and later a non-official tap is untrusted, and a fully qualified 
 [trusts only that cask](https://docs.brew.sh/Tap-Trust) — not the whole tap. Use the three-part
 name; a bare `brew install --cask lettra` is not enough.
 
-Lettra needs macOS 11 Big Sur or later — Electron 33's floor, which the cask declares as
-`depends_on macos: :big_sur`.
+Lettra needs macOS 11 Big Sur or later — Electron 33's floor, enforced by the app's
+`LSMinimumSystemVersion`. The cask declares `depends_on :macos`; Homebrew 7 itself does not
+run on Big Sur, so a minimum-version stanza there would be redundant and fails `brew audit`.
 
 ## Upgrade and uninstall
 
