@@ -19,9 +19,10 @@ cask "lettra" do
     strategy :github_latest
   end
 
-  # Electron 33 supports macOS Big Sur and up. Keep in sync with
-  # mac.minimumSystemVersion in packages/app/electron-builder.yml.
-  depends_on macos: :big_sur
+  # Homebrew 7 does not run on the app's Big Sur floor, so a minimum-version
+  # check here is redundant (Homebrew/OSDependsOn). The app's own
+  # LSMinimumSystemVersion still enforces macOS 11.
+  depends_on :macos
 
   app "Lettra.app"
 
