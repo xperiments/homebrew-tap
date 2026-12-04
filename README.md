@@ -32,7 +32,9 @@ publishes a new disk image and bumps `version` and `sha256` in `Casks/lettra.rb`
 
 ## Gatekeeper
 
-Lettra is Developer ID signed and notarized by Apple, so `spctl -a -vvv -t exec` on an installed copy reports `source=Notarized Developer ID`. Homebrew applies macOS quarantine attributes to cask downloads on purpose so Gatekeeper assesses them; Lettra passes that assessment. There is no quarantine-stripping preflight in the cask and none should be added: Homebrew's security policy says it deprecates and eventually removes casks that fail Gatekeeper checks rather than normalising a bypass.
+Lettra is **ad-hoc signed and not notarized**. The cask removes the quarantine flag from the staged app in `preflight_steps` so the app opens without a Gatekeeper prompt; `spctl -a -vvv -t exec` will therefore report `rejected`, and that is expected in this mode.
+
+This is a temporary bridge while there is no Developer ID certificate. It deliberately bypasses Gatekeeper, which Homebrew's security policy discourages, and a future notarized release will remove the preflight and restore the normal check. Verify a download against the SHA-256 asset on the Release page if you want assurance beyond this tap.
 
 ## The cask is generated, not hand-edited
 
