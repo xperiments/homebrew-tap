@@ -5,8 +5,8 @@
 # signed and not notarized, so preflight_steps removes the quarantine flag that
 # Homebrew applies to the download; without it Gatekeeper would block the app.
 cask "lettra" do
-  version "0.2.0"
-  sha256 "4b3ce6457371ffdb950d1c53803c863142c16576083c78b687834caf4906042a"
+  version "0.2.1"
+  sha256 "cb03bd9f85b5abcc23a7ef476f67e0b7bf77c0585e9d35a7feaa63929c03e342"
 
   url "https://github.com/xperiments/lettra-bin/releases/download/v#{version}/Lettra-#{version}-universal.dmg",
       verified: "github.com/xperiments/lettra-bin/"
